@@ -1,11 +1,12 @@
 # RESEARCH DOCTRINE — Product & Academic Research Pipeline
 
-**Version:** 1.0 · **Adopted:** 24 Oct 2026 · **Status:** canonical cross-project knowledge
+**Version:** 1.1 · **Adopted:** 24 Oct 2026 · **Source maps restructured into the six-layer menu:** 15 Dec 2026 · **Status:** canonical cross-project knowledge
 
 Product research is a defined pipeline, not ad-hoc chat work. It is the process that
 produces `RESEARCH-*.md` docs in a platform repo. Every research task follows the same
 six stages, the same verification discipline, and ends in a committed artifact — never
-a chat note.
+a chat note. The source map is one menu used for **every kind of research work**, not a
+per-subject silo.
 
 > **Tool naming note.** The toolchain below names concrete tools (Firecrawl, Repomix,
 > you-search, web_fetch). On any harness, map each to the native equivalent: hosted
@@ -117,22 +118,142 @@ ONLY** — never the paper index. Paper searches MUST use the dedicated research
 
 ---
 
-## SOURCE MAPS
+## SOURCE MAPS — one menu for every research job
 
-### Academic (8 platforms)
+**The map is organised by what the question needs, never by subject.** Any research
+job — competitive intel, product feasibility, a library or API behaviour question,
+regulatory or compliance reading, market and community signal, academic backing for a
+feature, regional or non-English evidence, biomedical or safety questions, design DNA —
+draws from the same six layers. Subject matter does not gate a layer; the question type
+picks the layers, and every layer obeys §4 verification discipline. Nothing below is
+"for academic rounds only": a finance question, a competitor teardown and a clinical
+question each walk ENUMERATE → FIND → READ → VERIFY, using whatever tools in each layer
+fit.
 
-| Platform | Use | Access |
+**Dispatch rule:** the task text names the layer(s) and the concrete routes it expects,
+plus the output home. It never narrows the menu to one subject area, and it never
+presumes the researcher knows this file — the routes are copied in.
+
+### L1 · ENUMERATE — establish what exists before concluding absence
+
+| Resource | Use | Access |
 |---|---|---|
-| arXiv (cs.CL/cs.AI/cs.IR) | NLP, embeddings, matching, IR, LLM structured output | research paper index + direct |
-| PubMed / PMC | Behavioral / human-factors literature | research paper index + direct |
-| bioRxiv / medRxiv | Adjacent preprints | research paper index |
-| Semantic Scholar | Cross-domain discovery, citation context | direct / search |
-| Google Scholar | Citation counts, canonical paper behind a claim | scraped carefully (no API) |
-| Papers With Code (**paperswithcode.co**) | Implementation-ready methods, benchmarks/leaderboards | direct + REST API `/api/v1/` (OpenAPI at `/docs`) — see 14 Dec 2026 addendum |
-| ACM Digital Library | HCI / recsys venue papers | direct |
-| OpenAlex / DBLP | Structured metadata, sweep-completeness checks | API/direct |
+| OpenAlex | Structured metadata, sweep-completeness checks, source ids for repositories and venues | API |
+| Crossref | DOI truth, venue records, reference lists, funder/ORCID coverage | API |
+| Semantic Scholar | Cross-domain discovery, citation context | API / direct |
+| DBLP | CS venue completeness | API / direct |
+| DOAJ | Is the journal genuinely open and vetted | API |
+| **DOAPR** (COAR preprint directory) | Enumerate preprint venues, submission status, venue functions | `/repositories/` + facet pages |
+| OSF provider API | Inventory and contents of 32 field/regional preprint servers | `api.osf.io/v2/providers/preprints/` |
+| arXiv listings | What a field is publishing right now | direct / API |
+| Firecrawl research index | Semantic paper search (arXiv, PubMed, bioRxiv, medRxiv) | `firecrawl_research_search_papers` |
+| Repomix | Same sweep for code artefacts: pack a repo, grep first | MCP / `npx repomix` |
 
-### Non-academic (in trust order)
+### L2 · FIND & TRIAGE — shortlist candidates cheaply, then screen
+
+| Resource | Use | Access |
+|---|---|---|
+| Ranked web search | First move when no URL exists | you-search / SerpAPI / Jina |
+| **Consensus** | Semantic search over 400M+ articles incl. 350M peer-reviewed; triage only | `api.consensus.app/v1/search` + `x-api-key` |
+| **Elicit** | Screening, summary triage, systematic-review workflow (paid for API) | account / `ELICIT_API_KEY` |
+| Google Scholar | Canonical paper behind a claim, citation counts | scraped carefully (no API) |
+| **Papers With Code** | Method/code/leaderboard candidates | `paperswithcode.co` + REST `/api/v1/` |
+| firecrawl_map / crawl | Find the right subpage, bulk-read a section | CLI / MCP |
+
+Screening output from this layer is a *candidate list*, never a finding: every adopted
+item is re-resolved through L4.
+
+### L3 · READ & EXTRACT — get the actual body text
+
+| Resource | Use | Access |
+|---|---|---|
+| firecrawl_scrape / parse | Clean content from JS pages and PDFs, local files too | CLI / MCP |
+| web_fetch / web_extract | One known page, cheapest route | built-in |
+| Europe PMC REST | Full-text biomedical literature and PMC IDs | `ebi.ac.uk/europepmc/webservices/rest` |
+| **GXL Paperclip** | Full text of 11M+ papers, FDA/EMA documents, trials, patents, UniProt/PDB/ChEMBL as a filesystem | hosted MCP `paperclip.gxl.ai/mcp` (install needs approval) |
+| Venue pages directly (JOSS, ACM DL, SSRN, SciEP) | The paper/summary where metadata is thin | direct |
+| Jina Reader | Text extraction fallback | `r.jina.ai/<url>` + key |
+
+### L4 · VERIFY & RESOLVE — identity, numbers, provenance (the load-bearing layer)
+
+Follows the **trust ladder** below, in order, for anything that drives a decision.
+
+| Resource | Use | Access |
+|---|---|---|
+| Primary vendor documentation | How a product/API actually behaves — outranks all else | direct |
+| Official / institutional primaries | Exchange daily-official-list PDFs, central bank policy pages, national statistics portals | direct / PDF |
+| Crossref + OpenAlex + ISSN/DOAJ | Confirm a venue, DOI, author, licence, indexing claims | API |
+| Raw replication | Run the repo / hit the real endpoint / read the actual PDF | local |
+| Competitor direct observation | Live teardown of landing pages, pricing, feature flows | scrape / interact |
+| firecrawl_gov_search | US federal/state statutes, regulations, cases | CLI / MCP |
+
+### L5 · IMPLEMENT & LINEAGE — methods, code, tooling lineage
+
+| Resource | Use | Access |
+|---|---|---|
+| **JOSS** | What a research-software package is, its API, and the tagged repo it points at | joss.theoj.org / Crossref / OpenAlex |
+| Papers With Code | Implementation-ready methods, benchmark tables | REST `/api/v1/` |
+| GitHub + Repomix | Issues, PRs, READMEs, whole-codebase reading | MCP / `npx repomix` |
+| firecrawl_developer_search | Library/API/error questions from issues, PRs, docs | CLI / MCP |
+| ACM Digital Library | HCI / recsys venue papers | direct |
+
+### L6 · DOMAIN GATEWAYS — subject or region specific entry points, usable by any job
+
+| Gateway | Subject | Notes |
+|---|---|---|
+| SSRN · RePEc/IDEAS · NBER | Finance, economics, accounting | SSRN green-OA primary; Cloudflare 403s plain curl |
+| AgEcon Search | Applied/agricultural/energy/environmental economics | full-text working and conference papers |
+| AfricArXiv + regional OSF servers | African and regional scholarship | read via OSF API + OpenAlex; AfricArXiv submissions moved |
+| SciEP / pubs.sciepub.com | NGX-specific regional finance papers | **conditional, citation-mining only** — see 4 Dec 2026 entry |
+| Europe PMC · GXL Paperclip | Biomedical, clinical, regulatory, safety | wrapper ≠ citation |
+| firecrawl_gov_search | Legal / regulatory | US-focused |
+| Design references | Component catalogs, brand DESIGN.md trees | competitor design DNA |
+
+### Non-academic trust order (applies inside every layer)
+
+1. **Primary vendor documentation** — official API/platform docs read directly.
+   Outranks everything else for product decisions.
+2. **Official / institutional primary sources** — exchange daily-official-list PDFs,
+   central bank policy pages, national statistics portals.
+3. **Competitor direct observation** — live product teardowns (landing pages, pricing,
+   feature flows).
+4. **Competitor code** — GitHub repos packed via repomix; issues/PRs/READMEs.
+5. **News & RSS** — market/news flow.
+6. **Market & community signal** — Trustpilot reviews, platform self-reported metrics,
+   GitHub stars/activity.
+7. **User-supplied material = claims to verify, NOT truth** — each gets its own
+   verification doc.
+8. **General web search** — for questions without a known URL.
+9. **Design references** — component catalogs, brand DESIGN.md trees — competitor
+   design DNA and design-system fuel.
+
+### Which layers a job starts from
+
+| Research job | Start at | Notes |
+|---|---|---|
+| Competitive intel / product teardown | L4 trust ladder + L2 | vendor docs and live teardown first, news second |
+| Feasibility of an API or integration | L4 + L5 | vendor docs, developer search, repomix |
+| Library / API behaviour, error meaning, bug | L5 | `firecrawl_developer_search` beats a web page |
+| Academic backing for a feature or claim | L1 → L2 → L3 → L4 | enumerate, screen, read the paper, then resolve numbers |
+| Method or model selection | L2 + L5 | PWC / Semantic Scholar, then read the method section |
+| Regional or non-English evidence (e.g. NGX, Nigerian firms) | L1 + L6 | OpenAlex + OSF + SSRN/RePEc; conditional venues with the citation-mining rule |
+| Biomedical / clinical / regulatory / safety | L1 + L3 + L4 | research index, Europe PMC or Paperclip for full text, primaries for numbers |
+| Legal or compliance reading | L4 + L6 | gov search, then the statute text itself |
+| Market & community signal | L4 trust order items 5–6 | treat self-reported metrics as claims |
+| Design DNA / redesign research | L6 design references + L2 | catalogs, brand DESIGN.md trees |
+| Ongoing monitoring (pricing, changelogs, disclosures) | L4 | `firecrawl_monitor`, not repeated one-off scrapes |
+
+**Layer ceiling rule, unchanged by subject:** L2 tools are finders, screening assistants
+and directories. No finding is load-bearing until it has been read at L3 and resolved at
+L4 with a per-claim verdict.
+
+**Coverage annotations kept from the earlier Academic 8** so nothing was lost in the
+restructure: arXiv `cs.CL / cs.AI / cs.IR` is this platform's NLP, embeddings, matching,
+IR and LLM-structured-output spine; PubMed is the abstract-and-index route for
+behavioural and human-factors literature and PMC/Europe PMC is its full-text route;
+bioRxiv and medRxiv are the adjacent preprint routes and are inside the Firecrawl
+research index; Google Scholar stays scrape-only (no API); OpenAlex and DBLP are the
+completeness checks.
 
 1. **Primary vendor documentation** — official API/platform docs read directly.
    Outranks everything else for product decisions.
