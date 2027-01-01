@@ -25,6 +25,12 @@ Quick dispatch shape for a worker:
 - label: "<runid>:<role>-<NN>"
 - parallel builders go out in ONE block; ≤3 concurrent by default
 
+Merge routing (ORCHESTRATION §A2/A7): any synthesis of two or more
+independently produced artifacts — including parallel outputs, tournament
+variants, plan drafts, or a multi-unit run's final artifact — MUST dispatch
+`merger`. The orchestrator does mechanical integration only; exceptions are an
+explicit user waiver or the same-run 10-failure inline fallback.
+
 v2 recovery (ORCHESTRATION §A step 4 + §B2):
 - MANDATORY after every dispatch wave: schedule a one-shot watchdog `llm` job
   (longest unit timeout + 5 min, min +15 min) that reads RUN.md + task files

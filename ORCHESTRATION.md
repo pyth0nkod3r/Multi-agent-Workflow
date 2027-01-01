@@ -16,8 +16,10 @@ decisions; workers execute bounded tasks and report results.
    planner's). NO ANCHORING: the orchestrator's own plan is NEVER shared with the
    planner — the planner's task carries ONLY the goal + verified codebase FACTS +
    standing constraints (facts ≠ design decisions). The merge happens AFTER the
-   planner returns, orchestrator-side; the adopted merged plan is written to the
-   run dir BEFORE builders dispatch.
+   planner returns: dispatch `merger` with both plans to write a consolidated
+   draft to the run dir. The orchestrator then resolves any adoption decisions
+   and approves the final plan BEFORE builders dispatch. The merger performs
+   synthesis only; final orchestration decisions stay with the orchestrator.
 3. **Fan out** — dispatch builders in parallel (one `subagent_dispatch` call per
    unit, issued in a single block). Each dispatch gets:
    - `task`: "Read /workspace/multiagent/tasks/<runid>/<file>.md, execute it
@@ -71,8 +73,17 @@ decisions; workers execute bounded tasks and report results.
 6. **Critique** — dispatch a `critic` blind: give it the spec paths + output paths,
    never builder identities or the run history. In tournament units the critic
    ranks the variants side by side and names a winner.
-7. **Merge** — `merger` (or the orchestrator for small merges) combines into
-   `runs/<runid>-final.md` and applies the critic's blockers first.
+7. **Merge (mandatory routing, 2026-12-06)** — dispatch `merger` whenever a
+   deliverable requires synthesis of two or more independently produced
+   artifacts, including parallel outputs, tournament variants, or the two plan
+   drafts in A2. This includes `runs/<runid>-final.md` for a multi-unit run.
+   Pass the input paths + output path; the merger applies the critic's blockers
+   first. The orchestrator may perform only mechanical integration (disjoint
+   file placement, git apply/commit) and must not author the synthesised
+   artifact inline. Disjoint file ownership does not waive this step: it removes
+   conflicts, not the synthesis/reporting step. Exceptions: an explicit user
+   waiver or the same-run 10-failure inline fallback (§B2). Before reporting,
+   verify the merged artifact on disk.
 8. **Report** — to the user: what ran, what the critic said, where the output is.
    Restate actual verification performed. Before reporting, apply the self-rating
    gate (CONTRACT Rule 3): rate the merged result 1–10 against the goal; a "no"
