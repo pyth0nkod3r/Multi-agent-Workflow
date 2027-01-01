@@ -1,0 +1,73 @@
+{
+  "compilerVersion": "5.9.3",
+  "checks": [
+    {
+      "label": "Empty solution-root project check is a no-op",
+      "command": "tsc --project tsconfig.json --noEmit --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    },
+    {
+      "label": "Reference build detects broken child",
+      "command": "tsc -b tsconfig.json --force --pretty false",
+      "exit": 1,
+      "expected": "red",
+      "pass": true
+    },
+    {
+      "label": "Explicit single-project check detects broken source",
+      "command": "tsc --project app/tsconfig.json --noEmit --pretty false",
+      "exit": 1,
+      "expected": "red",
+      "pass": true
+    },
+    {
+      "label": "Corrected reference graph is green",
+      "command": "tsc -b tsconfig.json --force --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    },
+    {
+      "label": "Corrected single-project check is green",
+      "command": "tsc --project app/tsconfig.json --noEmit --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    },
+    {
+      "label": "Unreferenced tooling is not covered by app solution",
+      "command": "tsc -b tsconfig.json --force --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    },
+    {
+      "label": "Separate tooling config catches its own diagnostic",
+      "command": "tsc --project tooling/tsconfig.json --noEmit --pretty false",
+      "exit": 2,
+      "expected": "red",
+      "pass": true
+    },
+    {
+      "label": "Corrected independent tooling config is green",
+      "command": "tsc --project tooling/tsconfig.json --noEmit --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    },
+    {
+      "label": "Leaf input-list coverage includes real application source",
+      "command": "tsc --project app/tsconfig.json --listFilesOnly --pretty false",
+      "exit": 0,
+      "expected": "green",
+      "pass": true
+    }
+  ],
+  "policySync": "PASS",
+  "diffHygiene": "PASS",
+  "liveProfileRedeployed": false,
+  "committed": false,
+  "pushed": false
+}
